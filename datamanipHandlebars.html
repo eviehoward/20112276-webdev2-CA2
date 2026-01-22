@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Comics Library</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Barrio&display=swap" rel="stylesheet" />
+
+        <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fomantic-ui@2.9.4/dist/semantic.min.css" />
+        <script src="https://cdn.jsdelivr.net/npm/fomantic-ui@2.9.4/dist/semantic.min.js"></script>
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+
+    <body>
+        <nav>
+            <a href="index.html">Welcome</a>
+            <a href="datamanipulation.html">Characters</a>
+            <a href="aboutpage.html">About</a>
+            <a href="datamanipHandlebars.html" class="active">Comics Library</a>
+        </nav>
+        <div class="container">
+            <div class="ui container" id="mainTable">
+                <header>
+                    <h1 id="charactersTitle" class="titles">Comics</h1>
+                </header>
+                <div class="libraryTable">
+                    <h2 class="whiteText" id="waiting">Getting the library ready...</h2>
+                </div>
+                
+            </div>
+        </div>
+
+        <div class="ui container">
+            <div class="ui buttons" id="datamanipButtons">
+                <button id="addSeriesButton" class="ui button">Add a Series</button>
+                <button id="editSeries" class="ui button">Edit a Series</button>
+                <button id="removeSeries" class="ui button">Remove a Series</button>
+                <button id="viewSeries" class="ui button">View Series</button>
+                <button id="randomSeries" class="ui button">Show a random series</button>
+                <button id="resetSeries" class="ui button">Reset the Library</button>
+                <button id="help" class="ui button">Help</button>
+            </div>
+            <br />
+        </div>
+
+        <footer>
+            <div class="ui grid">
+                <div class="thirteen wide column">
+                    <div class="row">
+                        <p><span class="year"></span>&copy; evie's website</p>
+                    </div>
+                    <div class="row">
+                        <a href="https://github.com/eviehoward" target="_blank"><i class="github large icon"></i></a>
+                        <a href="https://www.behance.net/evehoward2" target="_blank"
+                            ><i class="behance large icon"></i
+                        ></a>
+                        <a href="https://www.linkedin.com/in/eviehoward/" target="_blank"
+                            ><i class="linkedin large icon"></i
+                        ></a>
+                        <a href="https://slack.com/intl/en-ie/" target="_blank"><i class="slack large icon"></i></a>
+                    </div>
+                    <div class="row keepInTouch">
+                        <form class="footerForm">
+                            <label for="email">Keep in touch:</label>
+                            <input type="email" name="email" class="email" required placeholder="you@example.com" />
+                            <button type="submit" class="ui mini button">Submit</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="three wide column">
+                    <img src="images/spidermanlogo.webp" alt="The Spider-Man logo" />
+                </div>
+            </div>
+        </footer>
+
+        <dialog id="addSeriesDialog">
+            <header class="modal__title">
+                <h1>
+                    Add a Series?<button id="closeAdd" class="ui mini tertiary right floated button closeButton">
+                        close
+                    </button>
+                </h1>
+            </header>
+            <form id="addSeriesForm" class="ui form">
+                <div class="field">
+                    <label for="title">Title*</label>
+                    <input
+                        type="text"
+                        name="title"
+                        id="title"
+                        placeholder="The Amazing Spider-Man, etc..."
+                        autofocus
+                        required />
+                </div>
+
+                <div class="field">
+                    <label for="ongoing">This series is ongoing</label>
+                    <input type="checkbox" name="ongoing" id="ongoing" />
+                </div>
+                <div class="fields">
+                    <h2>Main Character</h2>
+                    <div class="field">
+                        <label for="mainCharacterName">Name</label>
+                        <input
+                            type="text"
+                            name="mainCharacterName"
+                            id="mainCharacterName"
+                            placeholder="e.g. Spider-Man"
+                            required />
+                        <label for="alias">Alias</label>
+                        <input type="text" name="alias" id="alias" placeholder="e.g. Peter Parker" required />
+                    </div>
+                </div>
+                <div class="field">
+                    <h2>Supporting Cast</h2>
+                    <label for="supportingCast">Enter the names of the supporting cast, seperated by a comma (,)</label>
+                    <input
+                        type="text"
+                        name="supportingCast"
+                        id="supportingCast"
+                        placeholder="Mary Jane Watson, Aunt May" />
+                </div>
+                <div class="field">
+                    <h2>Creator(s)</h2>
+                    <label for="numberOfCreators">How many creators would you like to add?</label>
+                    <input type="number" name="numberOfCreators" id="numberOfCreators" placeholder="1" />
+                    <div id="creatorsInputDiv"></div>
+                </div>
+                <div class="field">
+                    <label for="coverImage">Upload a cover (optional):</label>
+                    <input type="file" id="coverImage" name="coverImage" />
+                </div>
+                <br />
+                <button id="submitAddSeries" type="submit" class="ui small primary right floated button">
+                    Add series!
+                </button>
+                <button type="reset" class="ui small secondary right floated button">Clear</button>
+            </form>
+        </dialog>
+
+        <dialog id="editSeriesDialog">
+            <header class="modal__title">
+                <h1>Edit a Series<button class="ui mini tertiary right floated button closeButton">close</button></h1>
+            </header>
+            <form id="editSeriesForm" class="ui form">
+                <div id="selectPlaceholder"></div>
+                <button id="submitEditSeries" type="submit" class="ui small primary right floated button">
+                    Go to Edit
+                </button>
+                <button type="reset" class="ui small secondary right floated button">Clear</button>
+            </form>
+        </dialog>
+
+        <dialog id="editSeriesDialogSecond">
+            <header class="modal__title">
+                <h1>
+                    <span id="editTitle">Edit a Series</span
+                    ><button class="ui mini tertiary right floated button closeButton">close</button>
+                </h1>
+            </header>
+            <form id="editSeriesDetails" class="ui form">
+                <label for="numberOfVolumes">How many volumes would you like to add?</label>
+                <input type="number" name="numberOfVolumes" id="numberOfVolumes" placeholder="1" />
+                <div id="volumesInputDiv"></div>
+                <button id="submitEditedSeries" type="submit" class="ui small primary right floated button">
+                    Submit changes
+                </button>
+                <button type="reset" class="ui small secondary right floated button">Clear</button>
+            </form>
+        </dialog>
+
+        <dialog id="viewSeriesDialog">
+            <header class="modal__title">
+                <h1>View Series<button class="ui mini tertiary right floated button closeButton">close</button></h1>
+            </header>
+            <form id="viewSeriesForm" class="ui form">
+                <div id="viewPlaceholder"></div>
+                <button id="submitViewSeries" type="submit" class="ui small primary right floated button">
+                    View Series
+                </button>
+            </form>
+        </dialog>
+
+        <dialog id="resetSeriesDialog">
+            <header class="modal__title">
+                <h1>
+                    Reset the Library<button class="ui mini tertiary right floated button closeButton">close</button>
+                </h1>
+            </header>
+            <p>
+                Doing this will erase any changes you have made or series you have added to the library and fill it with
+                the default series. Are you sure you want to proceed?
+            </p>
+            <button id="resetNo" class="ui button closeButton">Cancel</button>
+            <button id="resetYes" class="ui button">Reset the library</button>
+        </dialog>
+
+        <dialog id="helpDialog">
+            <header class="modal__title">
+                <h1>Help!<button class="ui mini tertiary right floated button closeButton">close</button></h1>
+            </header>
+            <ul>
+                <li>
+                    The first time you use the library, press "Reset the Library" to fill the library with some series.
+                </li>
+                <li>
+                    To add a series, press "Add a Series". Once you have added a series, you can add volumes by pressing
+                    "Edit a Series".
+                </li>
+                <li>You can add volumes to an existing series by pressing "Edit a Series".</li>
+                <li>Press "View Series" to see a series in more detail, including each volume.</li>
+                <li>"Show a random series" will show a detailed view of a random series from the library.</li>
+                <li>You can search the library by pressing "Search Library" and selecting a category to search by.</li>
+                <li>You can sort the library by selecting "Sort Library".</li>
+            </ul>
+            <button class="ui button closeButton">OK!</button>
+        </dialog>
+
+        <dialog id="searchDialog">
+            <header class="modal__title">
+                <h1>
+                    Search Characters<button id="closeSearch" class="ui mini right floated tertiary button">
+                        close
+                    </button>
+                </h1>
+                <form id="searchForm" class="ui form">
+                    <p>What would you like to search by?</p>
+                    <div class="form-row">
+                        <label for="searchName">Name</label>
+                        <input type="radio" name="searchOption" id="searchName" value="name" />
+                    </div>
+                    <div class="form-row">
+                        <label for="searchAlias">Alias</label>
+                        <input type="radio" name="searchOption" id="searchAlias" value="alias" />
+                    </div>
+                    <div class="form-row">
+                        <label for="searchType">Type</label>
+                        <input type="radio" name="searchOption" id="searchType" value="type" />
+                    </div>
+
+                    <div class="form-row">
+                        <label for="searchSpecies">Species</label>
+                        <input type="radio" name="searchOption" id="searchSpecies" value="species" />
+                    </div>
+                    <div class="form-row">
+                        <label for="searchLocation">Location</label>
+                        <input type="radio" name="searchOption" id="searchLocation" value="location" />
+                    </div>
+                    <button type="submit" class="ui primary right floated button">Continue to Search</button>
+                    <button type="reset" class="ui secondary right floated button">Clear</button>
+                </form>
+            </header>
+        </dialog>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.8/handlebars.min.js"></script>
+
+        <script id="mainLibrary" type="text/x-handlebars-template">
+                       <header>
+                                           <h1 id="charactersTitle" class="titles">Comics</h1>
+                                       </header>
+                                   {{#unless this}}
+                                       <h2 class="whiteText">The library is empty!</h2>
+                                   {{else}}
+                                       <table class="ui padded celled selectable left aligned inverted table" id="libraryTable">
+                                           <thead>
+                                               <tr>
+                                                   <th>Series Title</th>
+                                                   <th>Image</th>
+                                                   <th>Volumes</th>
+                                                   <th>Main Character</th>
+                                                   <th>Supporting Cast</th>
+                                                   <th>Creators</th>
+                                               </tr>
+                                           </thead>
+                                           <tbody>
+                                               {{#each this}}
+                                                   <tr>
+                                                       <td>{{title}}</td>
+                                                       <td>
+
+            <img src="{{coverImage}}" alt="{{title}} cover">
+
+                                                       <td>
+                                                           <ul>
+                                                           {{#each volumes}}
+                                                           <li>Volume {{number}}</li>
+                                                           {{/each}}
+                                                           </ul>
+                                                           {{#if ongoing}}
+                                                               <p>This series is ongoing.</p>
+                                                           {{else}}
+                                                               <p>This series has concluded.</p>
+                                                           {{/if}}
+                                                       </td>
+                                                       <td>
+                                                           {{#with mainCharacter}}
+                                                           {{name}}, a.k.a {{alias}}
+                                                           {{/with}}
+                                                       </td>
+                                                       <td>
+                                                           <ul>
+                                                               {{#each supportingCast}}
+                                                                   <li>{{this}}</li>
+                                                               {{/each}}
+                                                           </ul>
+                                                       </td>
+                                                       <td>
+                                                           {{#each creators}}
+                                                               <p><span class="creators">{{name}}</span> - {{description}}</p>
+                                                           {{/each}}
+                                                       </td>
+                                                   </tr>
+
+                                               {{/each}}
+                                           </tbody>
+                                       </table>
+                                   {{/unless}}
+        </script>
+
+        <script id="selectSeries" type="text/x-handlebars-template">
+                                    {{#unless this}}
+                                        <h2 class="whiteText">The library is empty!</h2>
+                                    {{else}}
+                        <label for="seriesOptions">Select a series:</label>
+                        <select name="seriesOptions" id="seriesOptions">
+                            {{#each this}}
+                                <option value="{{@index}}">{{title}}</option>
+                            {{/each}}
+                        </select>
+            {{/unless}}
+        </script>
+
+        <script id="viewSeriesDetails" type="text/x-handlebars-template">
+            <div class="whiteText">
+                <h1>{{title}}</h1>
+                    <img src="{{coverImage}}">
+                    <h2>Description</h2>
+                    <p>
+                        {{title}} is a series created by
+                        {{#each creators}}
+                            {{#if @last}}
+                                and {{this.name}}.
+                            {{else}}
+                                {{this.name}},
+                            {{/if}}
+                        {{/each}}
+                        {{#each creators}}
+                            {{#if description}}
+                                {{description}}
+                            {{/if}}
+                        {{/each}}
+                    </p>
+                    <p>
+                        {{#if ongoing}}
+                            This series is ongoing.
+                        {{else}}
+                            This series is finished.
+                        {{/if}}
+                        {{#if volumes}}
+                            The first issue of this series was published on {{volumes.[0].startDate}}.
+                        {{/if}}
+                    </p>
+                    <p>
+                        This series follows the story of
+                        {{#with mainCharacter}} {{name}}, the alter ego of {{alias}}.
+                        {{/with}}
+                        {{#if supportingCast}}
+                            It features characters like {{#each supportingCast}}
+                            {{#if @last}}
+                                and {{this}}.
+                            {{else}}
+                                {{this}},
+                            {{/if}}
+                        {{/each}}
+                        {{/if}}
+                    </p>
+                    <table class="ui unstackable padded celled selectable inverted left aligned table">
+                        <thead>
+                            <tr>
+                                <th>Volumes</th>
+                                <th>Issues</th>
+                                <th>Annuals</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each volumes}}
+                                <tr>
+                                    <td>Volume {{number}}</td>
+                                    <td>{{issues}} issues</td>
+                                    <td>{{annuals}} annuals</td>
+                                    <td>{{startDate}}</td>
+                                    <td>{{endDate}}</td>
+                                </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                <button class="ui left floated button goBack">
+                    <i class="arrow left icon"></i>Back to Library
+                </button>
+                <br>
+                </div>
+        </script>
+
+        <script id="viewSeriesRemove" type="text/x-handlebars-template">
+            <div class="whiteText">
+                {{#unless this}}
+                    <h2>The library is empty!</h2>
+                {{else}}
+                    <h2>Remove a Series</h2>
+                <table class="ui unstackable padded celled selectable left aligned inverted table" id="removeTable">
+                    <thead>
+                        <tr>
+                            <th>Series Title</th>
+                            <th>Image</th>
+                            <th>Select</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each this}}
+                            <tr>
+                                <td>{{title}}</td>
+                                <td> <img src="{{coverImage}}" alt=""></td>
+                                <td><button class="ui button" data-id = "{{title}}">Delete</button>
+                                </td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+                <button class="ui left floated button goBack">
+                    <i class="arrow left icon"></i>Back to Library
+                </button>
+                <br>
+                {{/unless}}
+            </div>
+        </script>
+
+        <script src="js/scriptHandlebars.js"></script>
+    </body>
+</html>
